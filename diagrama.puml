@@ -1,0 +1,146 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+interface Fragil {
+  +getTaxaEmbalagemEspecial(): double
+  +getInstrucoesManuseio(): String
+}
+interface GerenciavelEstoque {
+  +adicionarProduto(Produto)
+  +atualizarProduto(int, Produto)
+  +removerProduto(int): boolean
+  +buscarProduto(int): Produto
+  +listarProdutos(): List<Produto>
+}
+interface Persistivel {
+  +salvar(String)
+}
+
+abstract class Usuario {
+  -nome: String
+  -email: String
+  -senha: String
+  +autenticar(String, String): boolean
+  +{abstract} getPerfil(): String
+}
+class Cliente {
+  +getPerfil(): String
+}
+class GerenteArmazem {
+  -armazem: Armazem
+  +getArmazem(): Armazem
+  +setArmazem(Armazem)
+  +getPerfil(): String
+}
+Usuario <|-- Cliente
+Usuario <|-- GerenteArmazem
+
+abstract class Produto {
+  -codigo: int
+  -nome: String
+  -descricao: String
+  -preco: double
+  -peso: double
+  -quantidade: int
+  -estoqueMinimo: int
+  -tempoSeparacao: int
+  ~reabastecer(int)
+  ~baixarEstoque(int)
+  +getPesoTotal(): double
+  +estoqueBaixo(): boolean
+  +estaVencido(): boolean
+  +{abstract} calcularTaxaManuseio(): double
+  +{abstract} exibirDetalhes(): String
+}
+abstract class ProdutoPerecivel {
+  -validade: LocalDate
+  -temperaturaConservacao: double
+  ~reabastecer(int, LocalDate)
+  +estaVencido(): boolean
+  +exibirDetalhes(): String
+}
+class Alimento {
+  -categoria: String
+  -organico: boolean
+  +calcularTaxaManuseio(): double
+  +exibirDetalhes(): String
+}
+class Bebida {
+  -volumeMl: int
+  -alcoolica: boolean
+  +calcularTaxaManuseio(): double
+  +exibirDetalhes(): String
+  +getTaxaEmbalagemEspecial(): double
+  +getInstrucoesManuseio(): String
+}
+class Eletronico {
+  -voltagem: int
+  -garantiaMeses: int
+  +calcularTaxaManuseio(): double
+  +exibirDetalhes(): String
+  +getTaxaEmbalagemEspecial(): double
+  +getInstrucoesManuseio(): String
+}
+Produto <|-- ProdutoPerecivel
+Produto <|-- Eletronico
+ProdutoPerecivel <|-- Alimento
+ProdutoPerecivel <|-- Bebida
+Fragil <|.. Bebida
+Fragil <|.. Eletronico
+
+class Endereco {
+  -rua: String
+  -numero: int
+  -cidade: String
+}
+class Armazem {
+  -nome: String
+  -capacidadeMaxima: double
+  +capacidadeOcupada(): double
+  +espacoDisponivel(): double
+  +produtosDisponiveis(): List<Produto>
+  +reabastecerProduto(int, int, LocalDate)
+  +atualizarDados(String, String, int, String, double)
+}
+GerenciavelEstoque <|.. Armazem
+Armazem *-- "1" Endereco
+Armazem o-- "*" Produto
+GerenteArmazem o-- "0..1" Armazem
+
+class ItemPedido {
+  -quantidade: int
+  +calcularValor(): double
+  +calcularTempoSeparacao(): int
+}
+class Pedido {
+  -status: StatusPedido
+  +adicionarItem(Produto, int)
+  +removerItem(ItemPedido)
+  +calcularTotal(): double
+  +calcularTempoEspera(): int
+  +finalizar()
+}
+enum StatusPedido {
+  ABERTO
+  FINALIZADO
+}
+Pedido *-- "*" ItemPedido
+ItemPedido o-- "1" Produto
+Pedido o-- "1" Cliente
+Pedido o-- "1" Armazem
+Pedido --> StatusPedido
+ItemPedido ..> Fragil
+
+class Sistema {
+  +cadastrarUsuario(Usuario)
+  +autenticar(String, String): Usuario
+  +cadastrarArmazem(Armazem)
+  +registrarPedido(Pedido)
+  +salvar(String)
+  +{static} carregar(String): Sistema
+}
+Persistivel <|.. Sistema
+Sistema o-- "*" Usuario
+Sistema o-- "*" Armazem
+Sistema o-- "*" Pedido
+@enduml
